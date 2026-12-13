@@ -1,5 +1,7 @@
 # Network Inventory Validator
 
+[![Tests](https://github.com/iamsamrz/network-inventory-validator/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/iamsamrz/network-inventory-validator/actions/workflows/tests.yml)
+
 A Python command-line tool that checks a site inventory before it goes to network operations. It catches duplicate site IDs, missing owners, and malformed rows in CSV exports.
 
 ## Quick start

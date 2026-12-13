@@ -1,0 +1,30 @@
+# Network Inventory Validator
+
+A Python command-line tool that checks a site inventory before it goes to network operations. It catches duplicate site IDs, missing owners, and malformed rows in CSV exports.
+
+## Quick start
+
+Requires Python 3.9 or later. There are no third-party dependencies.
+
+```sh
+python3 validate_inventory.py examples/valid.csv
+python3 validate_inventory.py examples/invalid.csv
+```
+
+The second command reports the missing owner on line 3 and the duplicate site ID on line 4. Both sample inventories use fictional sites.
+
+## CSV format
+
+Use a UTF-8 CSV with a header row containing `site_id` and `owner`. Optional columns such as `site_name` are accepted. Site IDs are compared case-sensitively after trimming surrounding whitespace. Each record must have the same number of fields as the header.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Inventory passed |
+| `1` | Inventory failed validation |
+| `2` | Invalid command usage or the input could not be read as CSV |
+
+Pass the path to your own export to run the same checks locally.
+
+```sh
+python3 validate_inventory.py path/to/inventory.csv
+```

@@ -52,6 +52,16 @@ jobs:
           name: coverage
           path: coverage.json
 
+      - name: Enforce 95% coverage minimum
+        if: matrix.python-version == '3.14'
+        run: |
+          coverage=$(jq -er '.totals.percent_covered | numbers' coverage.json)
+          echo "Measured coverage: ${coverage}% (minimum: 95%)"
+          if ! jq -en --argjson coverage "$coverage" '$coverage >= 95' >/dev/null; then
+            echo "::error::Coverage is below 95% (${coverage}%)."
+            exit 1
+          fi
+
   publish-coverage:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: test

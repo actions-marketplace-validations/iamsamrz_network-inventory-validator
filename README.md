@@ -28,3 +28,11 @@ Pass the path to your own export to run the same checks locally.
 ```sh
 python3 validate_inventory.py path/to/inventory.csv
 ```
+
+## Run the tests
+
+```sh
+python3 -m unittest discover -s tests -v
+```
+
+GitHub Actions runs the suite on Python 3.9 and 3.14 for pushes and pull requests.

@@ -1,0 +1,4 @@
+[run]
+branch = True
+include = */validate_inventory.py
+patch = subprocess

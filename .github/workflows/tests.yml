@@ -38,7 +38,12 @@ jobs:
           python -m coverage combine
           python -m coverage report -m
           python -m coverage json -o coverage.json
-          python -m coverage markdown >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo '### Validator branch coverage'
+            echo '```text'
+            python -m coverage report -m
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload coverage report
         if: matrix.python-version == '3.14'

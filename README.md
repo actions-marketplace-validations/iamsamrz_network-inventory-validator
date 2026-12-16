@@ -4,7 +4,7 @@
 
 A Python command-line tool that checks a site inventory before it goes to network operations. It catches duplicate site IDs, missing owners, and malformed rows in CSV exports.
 
-[Try the live demo](https://www.samzemeer.com/#handover-demo) · [Add the GitHub Action](#use-the-reusable-handover-action) · [Check approval policy changes](#reuse-the-policy-only-check) · [Try the starter repository](https://github.com/iamsamrz/inventory-handover-starter)
+[Try the live demo](https://www.samzemeer.com/#handover-demo) · [Try Warn and Strict policy review](https://www.samzemeer.com/#policy-review) · [Add the GitHub Action](#use-the-reusable-handover-action) · [Check approval policy changes](#reuse-the-policy-only-check) · [Try the starter repository](https://github.com/iamsamrz/inventory-handover-starter)
 
 See the [changelog](CHANGELOG.md) for changes by release.
 
@@ -194,7 +194,7 @@ jobs:
           git show "$BASE_SHA:inventory/approval-scope.json" > "$RUNNER_TEMP/base-policy/scope.json"
       - name: Check handover policy
         id: policy
-        uses: iamsamrz/network-inventory-validator/policy-check@c8b39a9cdf56705a8194c86a8e6ae9eef087e92c # v1.13.0
+        uses: iamsamrz/network-inventory-validator/policy-check@73ce4cf2022b31fe6bbc92812ecf998947ae080a # v1.14.0
         with:
           base-approvals: ${{ runner.temp }}/base-policy/approvals.json
           base-scope: ${{ runner.temp }}/base-policy/scope.json
@@ -229,8 +229,35 @@ You can also download **handover-policy-report** from the run's **Artifacts**.
 The [verified v1.13.0 starter run](https://github.com/iamsamrz/inventory-handover-starter/actions/runs/49695111676)
 used both outputs to confirm a strict-mode pass and download the
 `demo-02` removal report.
-[Warning-mode example](https://github.com/iamsamrz/inventory-handover-starter/actions/runs/49684438323) ·
-[Strict-mode example](https://github.com/iamsamrz/inventory-handover-starter/actions/runs/49684481721)
+[Warning-mode example](https://github.com/iamsamrz/inventory-handover-starter/actions/runs/49806800995) ·
+[Strict-mode example](https://github.com/iamsamrz/inventory-handover-starter/actions/runs/49806889527)
+
+### Review policy changes locally
+
+Run these commands from a checkout of v1.14.0. The fictional proposal grants permission to remove `demo-02` without an exact removal approval.
+
+```sh
+demo_dir=$(mktemp -d)
+printf '%s\n' '{"added":[],"removed":[],"owner_changed":[]}' > "$demo_dir/approvals.json"
+printf '%s\n' '{}' > "$demo_dir/base-scope.json"
+printf '%s\n' '{"demo-02":["removed"]}' > "$demo_dir/proposed-scope.json"
+
+python3 policy-check/check.py \
+  --base-approvals "$demo_dir/approvals.json" \
+  --base-scope "$demo_dir/base-scope.json" \
+  --proposed-approvals "$demo_dir/approvals.json" \
+  --proposed-scope "$demo_dir/proposed-scope.json" \
+  --mode warn --report "$demo_dir/warn-report.json"
+
+python3 policy-check/check.py \
+  --base-approvals "$demo_dir/approvals.json" \
+  --base-scope "$demo_dir/base-scope.json" \
+  --proposed-approvals "$demo_dir/approvals.json" \
+  --proposed-scope "$demo_dir/proposed-scope.json" \
+  --mode strict --report "$demo_dir/strict-report.json"
+```
+
+Warning mode exits with code `0` and reports `passed`. Strict mode exits with code `3` and reports `failed`. Both JSON files list `demo-02` and `removed` under `extra_permissions`.
 
 ### Draft an approval file
 
